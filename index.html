@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="az">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fun Sürpriz Oyun</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            font-family: "Segoe UI", sans-serif;
+            color: #fff;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        .stars {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: transparent url('https://www.transparenttextures.com/patterns/stardust.png') repeat;
+            animation: twinkle 5s infinite alternate;
+            z-index: 0;
+        }
+
+        @keyframes twinkle {
+            from {
+                opacity: 0.6;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .container {
+            z-index: 1;
+            max-width: 90%;
+        }
+
+        .message {
+            font-size: 1.5rem;
+            margin: 20px 0;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 2s forwards;
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.3);
+        }
+
+        .message:nth-child(1) {
+            animation-delay: 1s;
+        }
+
+        .message:nth-child(2) {
+            animation-delay: 4s;
+        }
+
+        .message:nth-child(3) {
+            animation-delay: 7s;
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .btn-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 20px;
+            opacity: 0;
+            transition: opacity 1s ease-in;
+        }
+
+        .btn {
+            width: 80px;
+            height: 80px;
+            margin: 10px;
+            border-radius: 50%;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+        }
+
+        .btn.correct {
+            background-color: #4CAF50;
+            color: #fff;
+        }
+
+        .btn.wrong {
+            background-color: #F44336;
+            color: #fff;
+        }
+
+        .btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.5);
+        }
+
+        #nextPage {
+            margin-top: 30px;
+            font-size: 1.3rem;
+            color: #ff9800;
+            cursor: pointer;
+            text-decoration: none;
+            /* <- xətt çıxarıldı */
+            opacity: 0;
+            transition: opacity 1s ease-in;
+            padding: 12px 20px;
+            border-radius: 12px;
+            box-shadow: 0 0 15px rgba(255, 152, 0, 0.5);
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+
+        #nextPage:hover {
+            color: #fff;
+            box-shadow: 0 0 25px rgba(255, 152, 0, 0.8);
+            transform: scale(1.05);
+        }
+
+        @media (max-width: 600px) {
+            .message {
+                font-size: 1.2rem;
+            }
+
+            .btn {
+                width: 60px;
+                height: 60px;
+                font-size: 1rem;
+            }
+
+            #nextPage {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="stars"></div>
+    <div class="container">
+        <!-- Yazıları özün əlavə edəcəksən -->
+        <div class="message">Xoş geldin əziz və dəyərli dostum! 💖</div>
+        <div class="message">🌟 “Sənin varlığın hər anı rəngləndirir ✨”</div>
+        <div class="message"> Düzgün düymeleri seççççççççççççç 🌟</div>
+
+        <!-- Düymələr -->
+        <div class="btn-container" id="btnContainer">
+            <button class="btn" data-correct="true">1</button>
+            <button class="btn" data-correct="false">2</button>
+            <button class="btn" data-correct="true">3</button>
+            <button class="btn" data-correct="false">4</button>
+            <button class="btn" data-correct="true">5</button>
+            <button class="btn" data-correct="false">6</button>
+        </div>
+
+        <!-- Alt yazı -->
+        <div id="nextPage">✨ 🌸 “Sənin varlığın bu günü daha parlaq etdi. Klikləyərək davam et 💫” 🌟</div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <script>
+        const buttons = document.querySelectorAll('.btn');
+        const btnContainer = document.getElementById('btnContainer');
+        const nextPage = document.getElementById('nextPage');
+        let correctCount = 0;
+
+        // Düymələri yazılardan sonra göstər
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                btnContainer.style.opacity = 1;
+            }, 5000);
+        });
+
+        buttons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Confetti effekti
+                confetti({ particleCount: 100, spread: 60, origin: { y: 0.6 } });
+
+                if (btn.dataset.correct === "true") {
+                    btn.classList.add('correct');
+                    correctCount++;
+                    if (correctCount === 3) {
+                        // 3 düzgün düyməyə basdıqdan sonra alt yazı görünür
+                        nextPage.style.opacity = 1;
+                    }
+                } else {
+                    // Yanlış basanda rəngləri sıfırla
+                    buttons.forEach(b => {
+                        b.classList.remove('correct');
+                        b.classList.remove('wrong');
+                    });
+                    correctCount = 0;
+                }
+            });
+        });
+
+        // Alt yazıya klikləyəndə 2-ci səhifəyə keçid
+        nextPage.addEventListener('click', () => {
+            window.location.href = 'page2.html';
+        });
+    </script>
+</body>
+
+</html>
